@@ -1,0 +1,15 @@
+# Words in which the digraph "nj" stays two letters (injekcija -> инјекција, not ињекција).
+#
+# One regular expression per line, matched against the beginning of a word;
+# the word may continue with any Serbian Latin letters and trailing punctuation.
+# A line ending in "$" matches only the complete word (punctuation may follow).
+# Blank lines and lines starting with "#" are ignored.
+
+[aA]njon
+[kK]onjug
+[kK]onjun?k
+[vV]anjezič
+[iI]njek[ct]i
+[iI]njust
+[tT]anjug[au]?$
+TANJUG$

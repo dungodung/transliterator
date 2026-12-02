@@ -1,0 +1,35 @@
+# Words in which the digraph "dj" stays two letters (podjednako -> подједнако, not пођеднако, even when "dj as ђ" is on).
+#
+# One regular expression per line, matched against the beginning of a word;
+# the word may continue with any Serbian Latin letters and trailing punctuation.
+# A line ending in "$" matches only the complete word (punctuation may follow).
+# Blank lines and lines starting with "#" are ignored.
+
+[aA]djeka?t
+[aA]djudi[kc]
+[aA]dju[kcr]
+[aA]djust
+[pP]odjednak
+[pP]odjarm
+[pP]odjaka?n
+[pP]?[oO]djah
+[pP]?[oO]dje[bzž]
+[pP]redjoniz
+[pP]redjubil
+[nN]adje[cz]
+[nN]adja[hčš]
+[nN]adjur
+[nN]adjauk
+[nN]adjuna[kč]
+[nN]adjeb
+[oO]djednom$
+[oO]djeda[nm]put$
+[oO]djedared$
+[oO]dja[všč]
+[oO]dju[rž]
+[oO]dje[ckč]
+[oO]djauk
+[oO]djod
+[oO]djoniz
+[oO]djad[ao]
+[oO]djunač

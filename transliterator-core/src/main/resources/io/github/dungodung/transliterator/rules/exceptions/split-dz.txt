@@ -1,0 +1,45 @@
+# Words in which the digraph "dž" stays two letters (nadživeti -> надживети, not наџивети).
+#
+# One regular expression per line, matched against the beginning of a word;
+# the word may continue with any Serbian Latin letters and trailing punctuation.
+# A line ending in "$" matches only the complete word (punctuation may follow).
+# Blank lines and lines starting with "#" are ignored.
+
+[pP]odžupa
+[pP]odžeć
+[pP]odžež
+[pP]odžeg
+[pP]odžuč
+[pP]redživot
+[pP]redženi
+[oO]dživj?eti$
+[oO]dživ[ie]
+[oO]džal
+[oO]džmur
+[oO]džmirk
+[oO]džvak
+[oO]džubor
+[oO]džamor
+[oO]džvrlj
+[oO]džar
+[oO]džuri
+[oO]džu[td]
+[oO]džel[ie]
+[oO]džignu
+[oO]džulj
+[oO]džonglir
+[oO]dža?nje
+[oO]dže[ot]
+[nN]adže[ot]
+[nN]adživ
+[nN]adžnje
+[nN]adžvrlj
+[nN]adžmur
+[nN]adžedn
+[nN]adžvak
+[nN]adžubor
+[nN]adžu[rdč]
+[nN]adžusta?r
+[nN]adžamor
+[nN]adžonglir
+[nN]adžal
