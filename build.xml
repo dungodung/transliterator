@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<project name="transliterator" default="all" basedir=".">
+	<property file="${basedir}/build.properties"/>
+
+	<!-- Mjesto za eventualne promjene ... -->
+	<property name="project.name" value="Transliterator" />
+
+	<!-- ... dalje NE mijenjati -->
+	<property name="build.dir" value="${tmp.dir}/${project.name}" />
+	<property name="core.jar.dir" value="${build.dir}/core-jar"/>
+	<property name="swing.jar.dir" value="${build.dir}/swing-jar"/>
+	<property name="web.jar.dir" value="${build.dir}/web-jar"/>
+	<property name="web.jar.temp.dir" value="${build.dir}/temp/web-jar"/>
+	<property name="classes.dir" value="${build.dir}/classes"/>
+	<property name="doc.dir" value="${build.dir}/doc"/>
+	<property name="lib.dir" value="lib"/>
+	<patternset id="java">
+		<include name="**/*.java"/>
+	</patternset>
+	<patternset id="non.java">
+		<include name="**/*"/>
+		<exclude name="**/*.java"/>
+	</patternset>
+	<patternset id="xml.properties.gif">
+		<include name="**/*.xml"/>
+		<include name="**/*.properties"/>
+		<include name="**/*.gif"/>
+	</patternset>
+	<patternset id="gif">
+		<include name="org/filip/gui/swing/*.gif"/>
+	</patternset>
+	<patternset id="jsp">
+		<include name="org/filip/gui/web/**/*.jsp"/>
+	</patternset>
+	<path id="compile" >
+		<!-- Eventualno proširivanje vrijednosti classpath -->
+		<!-- <pathelement location="${j2ee.home}/lib/j2ee.jar"/> -->
+	</path>
+	<path id="java.class.path">
+		<!-- <pathelement path="${java.class.path}"/> -->
+		<pathelement path="${build.dir}/classes"/>
+	</path>
+	<path id="jasper.class.path">
+		<fileset dir="${jboss.home}/server/default/deploy/jbossweb-tomcat55.sar/">
+			<include name="**/*.jar"/>
+		</fileset>
+		<fileset dir="${j2ee.home}/lib">
+			<include name="**/*.jar"/>
+		</fileset>
+		<fileset dir="${apache.home}/server/lib">
+			<include name="**/*.jar"/>
+		</fileset>
+		<fileset dir="${ant.home}/lib">
+			<include name="**/*.jar"/>
+		</fileset>
+		<pathelement path="${build.dir}/classes" />
+		<pathelement location="${j2ee.home}/lib/j2ee.jar"/>
+	</path>
+	<!-- Kompiliranje java klasa i kopiranje drugih datoteka -->
+	<target name="compile.core" depends="init" >
+		<mkdir dir="${classes.dir}" />
+		<javac srcdir="${basedir}/src/java/"
+				debug="${debug}"
+				destdir="${classes.dir}"
+				optimize="${optimize}"
+				deprecation="${deprecated}" >
+			<!-- <classpath refid="compile"/> -->
+			<include name="org/filip/core/**/*.java" />
+		</javac>
+	</target>
+	<!-- Kompiliranje java klasa i kopiranje drugih datoteka -->
+	<target name="compile.swing" depends="init" >
+		<mkdir dir="${classes.dir}" />
+		<javac srcdir="${basedir}/src/java/"
+				debug="${debug}"
+				destdir="${classes.dir}"
+				optimize="${optimize}"
+				deprecation="${deprecated}" >
+			<!-- <classpath refid="compile"/> -->
+			<include name="org/filip/gui/swing/*.java" />
+		</javac>
+		<copy todir="${classes.dir}">
+			<fileset dir="${basedir}/src/java/">
+				<patternset refid="gif" />
+			</fileset>
+		</copy>
+	</target>
+	<!-- Kompiliranje java klasa i kopiranje drugih datoteka -->
+	<target name="compile.java.web" depends="init" >
+		<mkdir dir="${classes.dir}" />
+		<javac srcdir="${basedir}/src/java/"
+				debug="${debug}"
+				destdir="${classes.dir}"
+				optimize="${optimize}"
+				deprecation="${deprecated}" >
+			<!-- <classpath refid="compile"/> -->
+			<include name="org/filip/gui/web/**/*.java" />
+		</javac>
+	</target>	
+	<target name="compile.jsp" depends="init" >
+		<taskdef classname="org.apache.jasper.JspC" name="jasper2">
+			<classpath refid="jasper.class.path" />
+		</taskdef>
+		<jasper2 verbose="5" uriroot="${basedir}/src/java" package="org.apache.jsp" webXmlFragment="${tmp.dir}/${project.name}/WEB-INF/web-xml-include.xml" validateXml="false" outputDir="${tmp.dir}/${project.name}/test" />
+		<javac srcdir="${tmp.dir}/${project.name}" debug="${debug}" destdir="${tmp.dir}/${project.name}/WEB-INF" optimize="${optimize}" deprecation="${deprecated}">
+			<classpath refid="jasper.class.path" />
+			<include name="**/*.java" />
+		</javac>
+		<delete file="${tmp.dir}/${project.name}/WEB-INF/web.xml" />
+		<copy file="${meta.dir}/web.xml" tofile="${tmp.dir}/${project.name}/WEB-INF/web.xml" />
+
+		<!--		<jspc srcdir="${basedir}/src/java" destdir="${classes.dir}">
+					<classpath refid="jasper.class.path" />
+					<patternset refid="jsp" />
+					</jspc>
+		-->
+		<!--
+				<taskdef classname="org.apache.jasper.JspC" name="jasper2" >
+					<classpath refid="jasper.class.path" />
+				</taskdef>
+				<jasper2
+					verbose="5"
+					uriroot="${basedir}/src/java"
+					package="org.apache.jsp"
+					validateXml="false"
+					outputDir="${classes.dir}"
+				/>
+		-->
+		<!--		webXmlFragment="${tmp.dir}/${project.name}/WEB-INF/web-xml-include.xml" -->
+		
+	</target>
+	<target name="compile.web" depends="init, compile.java.web" >
+		<mkdir dir="${web.jar.temp.dir}/WEB-INF/tlds"/>
+		<echo message="... libs" />
+		<copy todir="${web.jar.temp.dir}/WEB-INF" flatten="yes">
+			<fileset dir="${basedir}/src/java">
+				<patternset refid="jsp" />
+			</fileset>
+		</copy>
+	</target>
+	<!-- Eventualne inicijalizacije -->
+	<target name="init">
+		<tstamp><format property="build.time" pattern="dd.MM.yyyy HH:mm:ss z" /></tstamp>
+	</target>
+	<!-- Generisanje JAR -->
+	<target name="build-core" depends="compile.core">
+		<echo message="${project.name} - Core module building" />
+		<mkdir dir="${core.jar.dir}" />
+		<jar destfile="${core.jar.dir}/${project.name}-lib.jar">
+		    <fileset dir="${classes.dir}"
+	             includes="**/org/filip/core/**/*.class"
+	             excludes="**/Test.class"
+			/>
+		</jar>		
+	</target>
+	<!-- Generisanje JAR -->
+	<target name="build-swing" depends="compile.swing">
+		<echo message="${project.name} - Swing module building" />
+		<mkdir dir="${swing.jar.dir}" />
+		<jar destfile="${swing.jar.dir}/${project.name}.jar">
+		    <fileset dir="${classes.dir}"
+		             excludes="**/Test.class"
+			/>
+		    <manifest>
+				<attribute name="Main-Class" value="org.filip.gui.swing.${project.name}"/>
+			</manifest>
+		</jar>		
+	</target>
+	<!-- Generisanje WAR -->
+	<target name="build-web" depends="compile.core, compile.web">
+		<echo message="${project.name} - Web module building" />
+		<mkdir dir="${web.jar.dir}" />
+		<mkdir dir="${web.jar.dir}" />
+		<mkdir dir="${web.jar.temp.dir}/META-INF" />
+		<mkdir dir="${web.jar.temp.dir}/WEB-INF/lib" />
+		<mkdir dir="${web.jar.temp.dir}/WEB-INF/classes" />
+		<mkdir dir="${web.jar.temp.dir}/WEB-INF/tlds"/>
+		<echo message="... libs" />
+		<copy todir="${web.jar.temp.dir}/WEB-INF/lib" flatten="yes">
+			<fileset dir="lib">
+				<include name="**/*.jar"/>
+				<include name="**/*.dtd"/>
+			</fileset>
+		</copy>
+		<echo message="... xml's" />
+		<copy todir="${web.jar.temp.dir}/WEB-INF">
+			<fileset dir="src/metadata">
+				<include name="**/*.xml"/>
+			</fileset>
+		</copy>
+		<echo message="... classes" />
+		<copy todir="${web.jar.temp.dir}/WEB-INF/classes">
+			<fileset dir="${classes.dir}">
+				<include name="**/*.class"/>
+			</fileset>
+		</copy>
+		<echo message="... tlds" />
+		<copy todir="${web.jar.temp.dir}/WEB-INF/tlds">
+			<fileset dir="src/metadata">
+				<include name="**/*.tld"/>
+			</fileset>
+		</copy>
+		<echo message="This build of ${project.name}.war was made at: ${build.time}" file="${web.jar.temp.dir}/META-INF/version.txt" />
+		<jar jarfile="${web.jar.dir}/${project.name}.war" basedir="${web.jar.temp.dir}" />
+	</target>
+	<!-- Java DOC -->
+	<target name="doc" depends="init">
+		<mkdir dir="${doc.dir}"/>
+		<javadoc packagenames="org.filip.*"
+		         sourcepath="${basedir}/src/java"
+		         destdir="${doc.dir}"
+		         private="false"
+		         author="true"
+		         version="true"
+			 	 linksource="true"
+		         header="Transliterator"
+		         doctitle="Transliterator - Javadoc"
+		         use="true"
+		         bottom="GNU Free Documentation License">
+		   <classpath refid="java.class.path"/>
+		</javadoc>
+		<copy file="${basedir}/stylesheet.css" tofile="${doc.dir}/stylesheet.css" overwrite="true" />
+	</target>
+	<target name="all" depends="clean,build-swing,build-web,build-core,doc">
+	</target>
+	<!-- Brisanje -->
+	<target name="clean" depends="init">
+		<delete dir="${core.jar.dir}/" />
+		<delete dir="${swing.jar.dir}/" />
+		<delete dir="${web.jar.dir}/" />
+		<delete dir="${classes.dir}/" />
+		<delete dir="${doc.dir}/" />
+	</target>
+</project>
